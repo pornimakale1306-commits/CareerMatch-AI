@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CareerMatch AI</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--tx:#14181f;--mu:#667085;--bd:#e4e7ec;--pr:#0b66e4;--chip:#eef2f7;--ok:#12805c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1218;--card:#181c24;--tx:#eef1f6;--mu:#98a2b3;--bd:#2a303b;--pr:#4d94ff;--chip:#222833;--ok:#3ecf9c}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:var(--card);border-bottom:1px solid var(--bd)}
+.logo{font-weight:700;font-size:20px}.logo b{color:var(--pr)}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px;box-shadow:0 1px 3px #0001}
+label{display:block;font-weight:600;margin:12px 0 6px;font-size:14px}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font-size:15px}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:9px 14px}
+button.p{background:var(--pr);border-color:var(--pr);color:#fff;font-weight:600}
+.row{display:flex;gap:10px;margin-top:16px}.row .p{flex:1}
+small,.mu{color:var(--mu);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:14px}
+.job h3{margin:0}.job .co{color:var(--mu);margin:2px 0 8px}
+.chip{display:inline-block;background:var(--chip);border-radius:99px;padding:3px 10px;font-size:12px;margin:2px 4px 2px 0}
+.chip.hit{background:var(--ok);color:#fff}
+.score{float:right;font-weight:700;color:var(--ok);font-size:18px}
+.bar{height:6px;background:var(--chip);border-radius:9px;margin:8px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.tools{display:flex;gap:10px;margin-top:16px}.tools input{flex:1}.tools select{width:140px}
+#auth{max-width:380px;margin:8vh auto}
+.tabs{display:flex;gap:6px;margin-bottom:6px}.tabs button{flex:1}.tabs .on{background:var(--pr);color:#fff;border-color:var(--pr)}
+.err{color:#d92d20;font-size:13px;min-height:18px;margin-top:8px}
+.hide{display:none}
+</style></head><body>
+<header><div class="logo">CareerMatch <b>AI</b></div>
+<div id="hdr" class="hide"><small id="who"></small> <button id="sv">Saved (0)</button> <button id="lo">Log out</button></div></header>
+
+<div id="auth" class="card">
+<h2 style="margin:0 0 4px">Welcome</h2><small>Log in or create an account to find your best job matches.</small>
+<div class="tabs" style="margin-top:14px"><button id="tl" class="on">Log in</button><button id="ts">Sign up</button></div>
+<div id="nmw" class="hide"><label>Full name</label><input id="nm" autocomplete="name"></div>
+<label>Email</label><input id="em" type="email" autocomplete="email">
+<label>Password</label><input id="pw" type="password" autocomplete="current-password">
+<div class="err" id="er"></div>
+<div class="row"><button class="p" id="go">Log in</button></div>
+<p class="mu" style="margin-bottom:0">Demo only: accounts are stored in this browser.</p>
+</div>
+
+<div id="app" class="wrap hide">
+<div class="card"><h3 style="margin:0">Your profile</h3><small>We score each job with transparent rules.</small>
+<label>Technical skills</label><input id="sk" placeholder="React, TypeScript, Git"><small>Separate with commas</small>
+<label>Education</label><select id="ed"><option value="">Select…</option><option>Student</option><option>Diploma</option><option>Bachelor’s</option></select>
+<label>Preferred role</label><input id="rl" placeholder="Frontend Developer">
+<label>Location</label><input id="lc" placeholder="Bangalore">
+<div class="row"><button class="p" id="fm">Find matches</button><button id="rs">Reset</button></div>
+<p class="mu" style="margin-bottom:0">Score = skills 60 + role 20 + location 10 + education 10 (remote jobs count as a location match).</p></div>
+<div class="tools"><input id="q" placeholder="Search job title…"><select id="ty"><option>All</option><option>Full-time</option><option>Part-time</option><option>Contract</option><option>Internship</option></select></div>
+<p class="mu" id="cnt"></p><div class="grid" id="list"></div></div>
+
+<script>
+const JOBS=[
+["Frontend Developer","Bluewave Labs","Bangalore","Full-time","Bachelor’s","Build responsive interfaces for a B2B analytics product.","react,typescript,css,html,git"],
+["Backend Engineer","Nimbus Systems","Remote","Full-time","Bachelor’s","Design APIs and services that scale to millions of requests.","node.js,postgresql,rest api,docker,typescript"],
+["Data Analyst","Metricly","Mumbai","Full-time","Bachelor’s","Turn business data into dashboards and insights.","sql,python,excel,tableau,statistics"],
+["Machine Learning Intern","Cortex AI","Hyderabad","Internship","Student","Help prototype ML models for recommendation systems.","python,pandas,scikit-learn,statistics"],
+["Full Stack Developer","Stackhouse","Pune","Contract","Bachelor’s","Ship end-to-end features for a growing SaaS platform.","react,node.js,mongodb,typescript,git"],
+["DevOps Engineer","CloudForge","Remote","Full-time","Bachelor’s","Own infrastructure, deployments and observability.","aws,docker,kubernetes,linux,ci/cd"],
+["UI/UX Designer","PixelPoint","Delhi","Part-time","Diploma","Design clean, accessible product experiences.","figma,prototyping,user research,html,css"],
+["Mobile Developer","Appstream","Chennai","Full-time","Bachelor’s","Build cross-platform mobile apps used daily by customers.","react native,typescript,javascript,rest api,git"],
+["Python Developer","Serpent Tech","Bangalore","Contract","Bachelor’s","Develop backend services and internal tools in Python.","python,django,postgresql,rest api,git"],
+["QA Automation Engineer","Testwise","Remote","Part-time","Diploma","Automate test suites and improve release quality.","selenium,javascript,testing,ci/cd,git"]
+].map(a=>({t:a[0],c:a[1],l:a[2],ty:a[3],ed:a[4],d:a[5],s:a[6].split(",")}));
+const $=id=>document.getElementById(id);
+const mem={};
+const st={get(k){try{const v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)}catch(e){}return k in mem?mem[k]:null},
+set(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let user=null,prof=null,saved=[],showSaved=false,mode="login";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const hash=s=>btoa(unescape(encodeURIComponent("cm::"+s)));
+
+function setMode(m){mode=m;$("tl").className=m=="login"?"on":"";$("ts").className=m=="signup"?"on":"";
+$("nmw").classList.toggle("hide",m=="login");$("go").textContent=m=="login"?"Log in":"Create account";$("er").textContent=""}
+$("tl").onclick=()=>setMode("login");$("ts").onclick=()=>setMode("signup");
+$("go").onclick=()=>{
+const em=$("em").value.trim().toLowerCase(),pw=$("pw").value,nm=$("nm").value.trim(),users=st.get("cm_users")||{};
+if(!/^\S+@\S+\.\S+$/.test(em))return $("er").textContent="Enter a valid email.";
+if(pw.length<6)return $("er").textContent="Password must be at least 6 characters.";
+if(mode=="signup"){if(!nm)return $("er").textContent="Enter your name.";
+if(users[em])return $("er").textContent="Account already exists. Please log in.";
+users[em]={name:nm,pw:hash(pw)};st.set("cm_users",users)}
+else if(!users[em]||users[em].pw!==hash(pw))return $("er").textContent="Wrong email or password.";
+st.set("cm_session",em);enter(em,users[em].name)};
+$("pw").onkeydown=e=>{if(e.key=="Enter")$("go").click()};
+$("lo").onclick=()=>{st.set("cm_session",null);location.reload()};
+
+function enter(em,name){user=em;prof=st.get("cm_prof_"+em)||{};saved=st.get("cm_saved_"+em)||[];
+$("auth").classList.add("hide");$("app").classList.remove("hide");$("hdr").classList.remove("hide");$("hdr").style.display="flex";$("hdr").style.gap="8px";$("hdr").style.alignItems="center";
+$("who").textContent="Hi, "+name;
+$("sk").value=(prof.skills||[]).join(", ");$("ed").value=prof.ed||"";$("rl").value=prof.role||"";$("lc").value=prof.loc||"";render()}
+
+function score(j){
+const mine=prof.skills||[];if(!mine.length&&!prof.role&&!prof.loc&&!prof.ed)return null;
+const hit=j.s.filter(s=>mine.includes(s));let n=Math.round(60*hit.length/j.s.length);
+const r=(prof.role||"").toLowerCase();if(r&&(j.t.toLowerCase().includes(r)||r.split(/\s+/).some(w=>w.length>2&&j.t.toLowerCase().includes(w))))n+=20;
+const l=(prof.loc||"").toLowerCase();if(l&&(j.l.toLowerCase()==l||j.l=="Remote"))n+=10;
+const lv={"Student":0,"Diploma":1,"Bachelor’s":2};if(prof.ed&&lv[prof.ed]>=lv[j.ed])n+=10;
+return{n,hit}}
+
+function render(){
+const q=$("q").value.toLowerCase(),ty=$("ty").value;
+let rows=JOBS.map((j,i)=>({j,i,sc:score(j)})).filter(x=>x.j.t.toLowerCase().includes(q)&&(ty=="All"||x.j.ty==ty)&&(!showSaved||saved.includes(x.i)));
+if(rows.some(x=>x.sc))rows.sort((a,b)=>(b.sc?.n||0)-(a.sc?.n||0));
+$("cnt").textContent=rows.length+(showSaved?" saved":" sample")+" listings"+(rows.some(x=>x.sc)?" · sorted by match score":" · fill in your profile to see match scores");
+$("sv").textContent="Saved ("+saved.length+")"+(showSaved?" ✓":"");
+$("list").innerHTML=rows.map(({j,i,sc})=>`<div class="card job">
+${sc?`<span class="score">${sc.n}%</span>`:""}<h3>${esc(j.t)}</h3><div class="co">${esc(j.c)} (Sample)</div>
+<small>📍 ${j.l} · ${j.ty} · ${j.ed}</small><p>${esc(j.d)}</p>
+${sc?`<div class="bar"><i style="width:${sc.n}%"></i></div>`:""}
+<div><small>Skills:</small> ${j.s.map(s=>`<span class="chip ${sc&&sc.hit.includes(s)?"hit":""}">${esc(s)}</span>`).join("")}</div>
+<div style="margin-top:12px"><button data-i="${i}">${saved.includes(i)?"★ Bookmarked":"☆ Bookmark"}</button></div></div>`).join("")||'<p class="mu">Nothing here yet.</p>'}
+
+$("list").onclick=e=>{const b=e.target.closest("button[data-i]");if(!b)return;const i=+b.dataset.i;
+saved=saved.includes(i)?saved.filter(x=>x!=i):[...saved,i];st.set("cm_saved_"+user,saved);render()};
+$("sv").onclick=()=>{showSaved=!showSaved;render()};
+$("fm").onclick=()=>{prof={skills:$("sk").value.toLowerCase().split(",").map(s=>s.trim()).filter(Boolean),ed:$("ed").value,role:$("rl").value.trim(),loc:$("lc").value.trim()};st.set("cm_prof_"+user,prof);render()};
+$("rs").onclick=()=>{prof={};st.set("cm_prof_"+user,prof);["sk","ed","rl","lc"].forEach(k=>$(k).value="");render()};
+$("q").oninput=render;$("ty").onchange=render;
+
+const s=st.get("cm_session"),us=st.get("cm_users")||{};
+if(s&&us[s])enter(s,us[s].name);
+</script></body></html>
